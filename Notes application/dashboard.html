@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - My Notes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <!-- Top Navbar -->
+  <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center h-16">
+        <div class="flex items-center space-x-3">
+          <i class="fas fa-pen-fancy text-purple-600 text-2xl"></i>
+          <span class="font-bold text-xl text-gray-800">NotaMind</span>
+        </div>
+        <div class="flex items-center space-x-5">
+          <a href="dashboard.html" class="text-purple-600 font-medium"><i class="fas fa-columns mr-1"></i> Dashboard</a>
+          <a href="profile.html" class="text-gray-600 hover:text-gray-900"><i class="fas fa-user-circle"></i> Profile</a>
+          <a href="settings.html" class="text-gray-600 hover:text-gray-900"><i class="fas fa-cog"></i> Settings</a>
+          <button id="logoutBtn" class="text-red-500 hover:text-red-700 text-sm font-medium"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex justify-between items-center flex-wrap gap-4 mb-8">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800">My Notes</h1>
+        <p class="text-gray-500 mt-1" id="welcomeUser">Welcome back, User</p>
+      </div>
+      <a href="note-editor.html?new=true" class="bg-purple-600 text-white px-5 py-2 rounded-xl shadow-md hover:bg-purple-700 flex items-center gap-2"><i class="fas fa-plus"></i> New Note</a>
+    </div>
+
+    <!-- Notes Grid -->
+    <div id="notesContainer" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- dynamic notes appear here -->
+      <div class="col-span-full text-center py-12 text-gray-400">Loading notes...</div>
+    </div>
+  </main>
+
+  <script>
+    // Helper: get notes from localStorage
+    function getNotes() {
+      const stored = localStorage.getItem('nota_notes');
+      return stored ? JSON.parse(stored) : [];
+    }
+
+    function saveNotes(notes) {
+      localStorage.setItem('nota_notes', JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+      const container = document.getElementById('notesContainer');
+      const notes = getNotes();
+      const user = JSON.parse(localStorage.getItem('nota_user') || '{}');
+      if (!notes.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-16 bg-white rounded-2xl shadow-sm border"><i class="fas fa-journal-whills text-5xl text-gray-300 mb-3 block"></i><p class="text-gray-500">No notes yet. Click "New Note" to start writing.</p></div>`;
+        return;
+      }
+      container.innerHTML = notes.map(note => `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 hover:shadow-md transition card-hover">
+          <div class="flex justify-between items-start">
+            <h3 class="text-xl font-semibold text-gray-800 truncate">${escapeHtml(note.title) || 'Untitled'}</h3>
+            <div class="flex gap-2">
+              <a href="note-editor.html?id=${note.id}" class="text-blue-500 hover:text-blue-700"><i class="fas fa-edit"></i></a>
+              <button onclick="deleteNote('${note.id}')" class="text-red-400 hover:text-red-600"><i class="fas fa-trash-alt"></i></button>
+            </div>
+          </div>
+          <p class="text-gray-600 mt-2 line-clamp-3 text-sm">${escapeHtml(note.content) || 'No additional content'}</p>
+          <div class="text-xs text-gray-400 mt-3 flex justify-between"><span><i class="far fa-calendar-alt"></i> ${new Date(note.updatedAt || Date.now()).toLocaleDateString()}</span></div>
+        </div>
+      `).join('');
+    }
+
+    function deleteNote(id) {
+      if(confirm("Delete this note?")) {
+        let notes = getNotes();
+        notes = notes.filter(n => n.id !== id);
+        saveNotes(notes);
+        renderNotes();
+      }
+    }
+
+    window.deleteNote = deleteNote;
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+
+    // load user info
+    const userData = JSON.parse(localStorage.getItem('nota_user') || '{}');
+    if (!userData.email) {
+      window.location.href = "login.html";
+    } else {
+      document.getElementById('welcomeUser').innerText = `Welcome back, ${userData.name || userData.email.split('@')[0]}`;
+    }
+    renderNotes();
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('nota_user');
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - NotaMind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <nav class="bg-white shadow-sm border-b sticky top-0">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-4">
+        <a href="dashboard.html" class="text-gray-600 hover:text-gray-900"><i class="fas fa-arrow-left"></i> Dashboard</a>
+        <span class="font-semibold text-gray-700"><i class="fas fa-user-circle mr-1"></i> Profile</span>
+      </div>
+      <a href="settings.html" class="text-gray-500"><i class="fas fa-cog"></i></a>
+    </div>
+  </nav>
+
+  <div class="max-w-2xl mx-auto mt-10 p-6 bg-white rounded-2xl shadow-md">
+    <div class="flex flex-col items-center">
+      <div class="w-28 h-28 bg-purple-100 rounded-full flex items-center justify-center text-5xl text-purple-600 mb-4"><i class="fas fa-user-astronaut"></i></div>
+      <h2 id="profileName" class="text-2xl font-bold">User Name</h2>
+      <p id="profileEmail" class="text-gray-500">user@example.com</p>
+      <div class="w-full mt-8 border-t pt-6">
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div class="font-semibold">Member since:</div><div id="joinDate">Today</div>
+          <div class="font-semibold">Total notes:</div><div id="totalNotes">0</div>
+          <div class="font-semibold">Account status:</div><div class="text-green-600">Active</div>
+        </div>
+      </div>
+      <button id="updateProfileBtn" class="mt-6 bg-purple-100 text-purple-700 px-6 py-2 rounded-full font-medium hover:bg-purple-200">Edit Display Name</button>
+    </div>
+  </div>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem('nota_user') || '{}');
+    if(!user.email) window.location.href = "login.html";
+    const notes = JSON.parse(localStorage.getItem('nota_notes') || '[]');
+    document.getElementById('profileName').innerText = user.name || user.email?.split('@')[0] || "Explorer";
+    document.getElementById('profileEmail').innerText = user.email || "No email";
+    document.getElementById('totalNotes').innerText = notes.length;
+    document.getElementById('joinDate').innerText = new Date().toLocaleDateString();
+
+    document.getElementById('updateProfileBtn').addEventListener('click', () => {
+      let newName = prompt("Enter new display name:", user.name || "");
+      if(newName && newName.trim()) {
+        user.name = newName.trim();
+        localStorage.setItem('nota_user', JSON.stringify(user));
+        document.getElementById('profileName').innerText = user.name;
+        alert("Profile updated!");
+      }
+    });
+  </script>
+</body>
+</html>

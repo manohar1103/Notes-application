@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write Note - NotaMind</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+
+  <nav class="bg-white shadow-sm border-b px-6 py-3 flex justify-between items-center sticky top-0 z-10">
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="text-gray-500 hover:text-gray-700"><i class="fas fa-arrow-left text-xl"></i></a>
+      <i class="fas fa-pen-fancy text-purple-600 text-2xl"></i>
+      <span class="font-bold text-gray-800">NotaMind Editor</span>
+    </div>
+    <div>
+      <button id="saveNoteBtn" class="bg-green-600 text-white px-5 py-2 rounded-lg text-sm font-medium shadow hover:bg-green-700"><i class="fas fa-save mr-1"></i> Save Note</button>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto px-4 py-8">
+    <div class="bg-white rounded-2xl shadow-md p-6 md:p-8">
+      <input type="text" id="noteTitle" placeholder="Note title..." class="text-3xl font-bold w-full border-0 focus:ring-0 outline-none mb-4 text-gray-800 placeholder-gray-300">
+      <textarea id="noteContent" rows="14" placeholder="Write your thoughts here... (Markdown supported style)" class="w-full border-0 focus:ring-0 outline-none text-gray-700 text-base resize-y"></textarea>
+      <div class="text-xs text-gray-400 mt-4 flex justify-between items-center border-t pt-3"><span><i class="far fa-save"></i> Auto-save enabled after manual save</span></div>
+    </div>
+  </main>
+
+  <script>
+    // get note id from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const noteId = urlParams.get('id');
+    const isNew = urlParams.has('new');
+
+    function getNotes() { return JSON.parse(localStorage.getItem('nota_notes') || '[]'); }
+    function saveNotes(notes) { localStorage.setItem('nota_notes', JSON.stringify(notes)); }
+
+    let currentNoteId = null;
+    const titleInput = document.getElementById('noteTitle');
+    const contentInput = document.getElementById('noteContent');
+
+    if (!isNew && noteId) {
+      const notes = getNotes();
+      const existing = notes.find(n => n.id === noteId);
+      if(existing) {
+        currentNoteId = existing.id;
+        titleInput.value = existing.title || '';
+        contentInput.value = existing.content || '';
+      } else {
+        alert("Note not found, creating new.");
+        currentNoteId = Date.now().toString();
+      }
+    } else {
+      currentNoteId = Date.now().toString();
+    }
+
+    document.getElementById('saveNoteBtn').addEventListener('click', () => {
+      const title = titleInput.value.trim();
+      const content = contentInput.value;
+      let notes = getNotes();
+      if (!isNew && noteId && notes.find(n => n.id === noteId)) {
+        // update
+        notes = notes.map(n => n.id === noteId ? { ...n, title: title, content: content, updatedAt: Date.now() } : n);
+      } else {
+        // create new or replace if new mode but id exists in array (avoid duplicates)
+        const existingIndex = notes.findIndex(n => n.id === currentNoteId);
+        const newNote = {
+          id: currentNoteId,
+          title: title || "Untitled",
+          content: content,
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+        if(existingIndex !== -1) notes[existingIndex] = newNote;
+        else notes.push(newNote);
+      }
+      saveNotes(notes);
+      alert("Note saved successfully!");
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>
